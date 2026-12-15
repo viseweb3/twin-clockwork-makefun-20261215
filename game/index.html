@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Double — Spot the Difference</title>
+<style>
+  :root {
+    --ink: #f7ecd2;
+    --panel: #241a33;
+    --panel2: #32224a;
+    --gold: #e8c766;
+    --rose: #e56b8c;
+    --mint: #8fd0a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 20% -10%, #4a3566 0%, transparent 60%),
+      radial-gradient(900px 500px at 85% -10%, #5a2d4a 0%, transparent 60%),
+      #17101f;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 14px 26px 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    text-shadow: 0 2px 0 #6b4423;
+  }
+  .tagline { font-style: italic; opacity: 0.85; font-size: 16px; }
+  #hud {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 26px 12px;
+  }
+  .pill {
+    background: var(--panel2);
+    border: 1px solid #5a4378;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 17px;
+    min-width: 118px;
+    text-align: center;
+  }
+  .pill b { color: var(--gold); font-size: 20px; }
+  .pill.danger b { color: var(--rose); }
+  button {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #241a33;
+    background: linear-gradient(#ffe3a3, var(--gold));
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #6b4423;
+  }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6b4423; }
+  button:disabled { opacity: 0.45; cursor: default; transform: none; }
+  button.ghost {
+    background: var(--panel2);
+    color: var(--ink);
+    border: 1px solid #5a4378;
+    box-shadow: none;
+  }
+  #stage {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    padding: 4px 18px;
+    flex-wrap: wrap;
+  }
+  figure {
+    margin: 0;
+    background: var(--panel);
+    border: 3px solid #6b4423;
+    border-radius: 14px;
+    padding: 10px 10px 6px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+  }
+  figcaption {
+    text-align: center;
+    font-size: 15px;
+    letter-spacing: 2px;
+    padding: 5px 0 3px;
+    color: var(--gold);
+  }
+  canvas.picture {
+    display: block;
+    width: min(560px, 44vw);
+    height: auto;
+    border-radius: 8px;
+    cursor: crosshair;
+    background: #000;
+  }
+  #message {
+    text-align: center;
+    font-size: 21px;
+    min-height: 30px;
+    padding: 10px 20px 2px;
+  }
+  #message .good { color: var(--mint); }
+  #message .bad { color: var(--rose); }
+  #foundList {
+    text-align: center;
+    font-size: 15px;
+    opacity: 0.9;
+    padding: 2px 30px 14px;
+    min-height: 22px;
+  }
+  footer {
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.75;
+    padding: 0 20px 18px;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 7, 20, 0.72);
+    z-index: 10;
+  }
+  .overlay.open { display: flex; }
+  .card {
+    background: linear-gradient(#3a2856, #241a33);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 30px 40px;
+    max-width: 620px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .card h2 { margin: 0 0 10px; color: var(--gold); font-size: 32px; }
+  .card p { font-size: 18px; line-height: 1.45; }
+  .card .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .scenes button { padding: 14px 10px; font-size: 17px; }
+  .scenes small { display: block; font-weight: 400; font-size: 13px; margin-top: 3px; }
+  kbd {
+    background: #17101f;
+    border: 1px solid #5a4378;
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Clockmaker's Double</h1>
+  <span class="tagline">Every picture was painted twice. One of them is lying.</span>
+</header>
+
+<div id="hud">
+  <span class="pill" id="scenePill">Scene <b>1 / 4</b></span>
+  <span class="pill" id="remainPill">Still hidden <b>10</b></span>
+  <span class="pill" id="timePill">Time <b>2:30</b></span>
+  <span class="pill" id="scorePill">Score <b>0</b></span>
+  <span class="pill" id="streakPill">Streak <b>×0</b></span>
+  <button id="hintBtn" type="button">🔎 Hint lens (<span id="hintCount">3</span>)</button>
+  <button id="pauseBtn" type="button" class="ghost">Pause</button>
+  <button id="muteBtn" type="button" class="ghost">Sound on</button>
+  <button id="menuBtn" type="button" class="ghost">Scenes</button>
+</div>
+
+<div id="stage">
+  <figure>
+    <canvas class="picture" id="leftPic" width="560" height="420"></canvas>
+    <figcaption>THE ORIGINAL</figcaption>
+  </figure>
+  <figure>
+    <canvas class="picture" id="rightPic" width="560" height="420"></canvas>
+    <figcaption>THE DOUBLE</figcaption>
+  </figure>
+</div>
+
+<div id="message" aria-live="polite"></div>
+<div id="foundList"></div>
+<footer>
+  Click a difference in either picture. Wrong clicks cost 5 seconds.
+  Keyboard: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move the lens,
+  <kbd>Enter</kbd> mark, <kbd>H</kbd> hint, <kbd>P</kbd> pause, <kbd>M</kbd> mute.
+</footer>
+
+<div class="overlay" id="menuOverlay">
+  <div class="card">
+    <h2>Choose a painting</h2>
+    <p>Four scenes, each painted twice by a clockmaker with a mischievous
+       streak. Find every difference before the sand runs out — hints are
+       precious, streaks are golden, and wrong clicks steal five seconds.</p>
+    <div class="scenes" id="sceneButtons"></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="card">
+    <h2 id="endTitle">Scene complete</h2>
+    <p id="endBody"></p>
+    <div class="row">
+      <button id="nextBtn" type="button">Next painting →</button>
+      <button id="replayBtn" type="button" class="ghost">Replay this one</button>
+      <button id="endMenuBtn" type="button" class="ghost">All scenes</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOverlay">
+  <div class="card">
+    <h2>Paused</h2>
+    <p>The clockmaker holds his breath. The pictures wait.</p>
+    <div class="row"><button id="resumeBtn" type="button">Keep looking</button></div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
